@@ -1,4 +1,5 @@
 import numpy as np
+import scipy.fft
 
 def mel_to_hz(m):
     """
@@ -54,9 +55,38 @@ def mel_filterbank(sr, n_fft, n_mels):
 
     return np.array(fb)
 
+def dct(x):
+    """
+        Calculates Discrete Cosine Transform (DCT) for compression files such as JPEG, MP3
+
+        Formula: X[k] = sum(x[n]*cos((np.pi/N)*(n+(1/2))*k)
+
+        Args:
+            x: The input signal array for DCT.
+
+        Returns: 
+            The output signal array of DCT. 
+    """
+    X = []  # Empty list for collect output signal array from DCT.
+    N = len(x)
+    n = np.arange(N) # Set n = sample of signals
+
+    for k in range(0, N): # k = 0,1,...,N-1
+        probe = np.cos((np.pi/N)*(n+(1/2))*k)   # Cosine Signal for dot product inside summation formula.
+        DCT = np.dot(x, probe) 
+        
+        # Multiply scaling, the result will be same as norm="ortho" in scipy.
+        if k == 0:
+            DCT *= np.sqrt(1/N)
+        else:
+            DCT *= np.sqrt(2/N)
+        X.append(DCT)
+  
+    return np.array(X)
+
 if __name__ == "__main__":
-    F = [0, 700, 1000]
+    testing_1 = [1, 1, 1, 1]
     print("Test Program.")
-    for f in F:
-        print(f"Change {f} Hz to {round(hz_to_mel(f),2)} mel.")
+    print(f"Result of dct() with testing no.1 : {dct(testing_1)}")
+    print(f"Check by np.allclose() with scipy.fft() : {np.allclose(scipy.fft.dct(testing_1, norm="ortho"), dct(testing_1))}")
         

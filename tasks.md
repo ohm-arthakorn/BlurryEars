@@ -511,7 +511,7 @@
 **Objective :** MFCC คือการเอา Mel spectrogram ไปแปลงเป็น dB แล้วใช้ **DCT สรุปรูปร่างของ spectrum ให้เหลือไม่กี่ตัวเลข** ตัวแรกบอกความดังเฉลี่ย ตัวที่เหลือบอกรูปร่าง (เนื้อเสียง) วันนี้จะเห็นเองว่าถ้าตัดตัวแรกทิ้ง เสียงเดียวกันที่ดังไม่เท่ากันจะได้ MFCC เหมือนกันเป๊ะ นี่คือ feature หลักที่ Phase 1 จะใช้เทียบความคล้ายของเพลงด้วย cosine similarity
 
 **Tasks :**
-- [ ] M1 (ทฤษฎี + โค้ด) DCT (Discrete Cosine Transform) — อ่าน ThinkDSP บทที่ 6 หัวข้อ 6.1 Synthesis และ 6.3 Analysis (เอาแค่ไอเดีย)
+- [x] M1 (ทฤษฎี + โค้ด) DCT (Discrete Cosine Transform) — อ่าน ThinkDSP บทที่ 6 หัวข้อ 6.1 Synthesis และ 6.3 Analysis (เอาแค่ไอเดีย)
   - **ทำ:**
     - ทำต่อใน `notebooks/08_Perception.ipynb` เขียนสรุป DCT ด้วยคำของตัวเอง 2 ประโยค: ต่างจาก DFT ใน Unit 4 ตรงไหน
     - เขียน `dct(x)` พร้อม docstring ใน `dsp/features.py`: วน `k` จาก 0 ถึง `N - 1` แต่ละรอบ = dot product ของ `x` กับ cosine ตัวที่ `k` (เหมือน DFT แต่ใช้แค่ cos)

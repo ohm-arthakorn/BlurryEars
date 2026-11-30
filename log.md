@@ -260,3 +260,15 @@ Mel Spectrogram คือ แผนภาพแสดงการเปลี่
 
 นำเสียงสัญญาณเสียง -> STFT -> คำนวณหาพลังงานด้วยสูตร $P = S^2$ -> `M = P @ fb.T` -> Mel Spectrogram
 
+**30 November 2026 (30 พฤศจิกายน 2569)**
+DCT (Discrete Cosine Transform) คือ การแปลงสัญญาณจาก time domain เป็น frequency domain ซึ่งมีความคล้ายกับ DFT (Discrete Fourier Transform) แต่ว่าจะมีความแตกต่างกันตรงนี้ DCT จะมีการสร้างสัญญาณจากสัญญาณ Cosine เท่านั้น แต่ว่า DFT จะมีการสร้างสัญญาณจากสัญญาณ Complex Sinusoid 
+
+โดยที่
+* DFT (Discrete Fourier Transform) จะเหมาะกับการวิเคราะห์สัญญาณ ว่าสัญญาณสามารถถูกสร้างจากองค์ประกอบความถี่และมีเฟสใดบ้าง 
+* DCT (Discrete Cosine Transform) จะเหมาะกับการบีบอัดสัญญาณ เช่น การบีบอัดรูปภาพ, JPEG, MP3 หรือ MFCC (Mel frequency cepstrum coefficients)
+
+**สมการการคำนวณ DCT ที่สำคัญ** จะเรียกว่า DCT-II
+$X[k] = \sum_{n=0}^{N-1}x(n) \cdot cos(\frac{\pi}{N} \cdot (n+\frac{1}{2}) \cdot k)$
+
+MFCC (Mel frequency cepstrum coefficients) 
+MFCC: STFT > power > Mel Spectrogram > dB > DCT > keep first n_mfcc.

@@ -559,6 +559,6 @@
     2. similarity ของ `saw` กับ `saw_quiet` แบบตัด `[0]` ได้เท่าไร
     3. คู่ไหนได้ similarity (ตัด `[0]`) สูงกว่า: `saw`–`square` หรือ `saw`–`sine`
   - **เสร็จเมื่อ:** ผลต่างของ `[0]` ≈62.52 (= `np.sqrt(20)` × 13.98) / ผลต่างตัวอื่นสูงสุด ≈0 (จิ๋วระดับ 1e-14) / similarity `saw`–`saw_quiet` ครบ 13 ตัว ≈0.839 ตัด `[0]` ≈1.0 / `saw`–`square` ≈0.435 และ `saw`–`sine` ≈0.149 / ตอบครบ
-- [ ] Restart & Run All แล้ว commit notebook, `dsp/features.py`, `log.md` และ `tasks.md`
+- [x] Restart & Run All แล้ว commit notebook, `dsp/features.py`, `log.md` และ `tasks.md`
 
 ---

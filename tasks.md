@@ -503,3 +503,62 @@
 - [x] Restart & Run All แล้ว commit notebook, `dsp/features.py`, `log.md` และ `tasks.md`
 
 ---
+
+**Date :** 30 November 2026 (30 พฤศจิกายน 2569)
+
+**Goals :** ต่อ Unit 7: เขียน DCT และ MFCC เองให้ตรงกับ `librosa` แล้วใช้ MFCC + cosine similarity เทียบ "เนื้อเสียง"
+
+**Objective :** MFCC คือการเอา Mel spectrogram ไปแปลงเป็น dB แล้วใช้ **DCT สรุปรูปร่างของ spectrum ให้เหลือไม่กี่ตัวเลข** ตัวแรกบอกความดังเฉลี่ย ตัวที่เหลือบอกรูปร่าง (เนื้อเสียง) วันนี้จะเห็นเองว่าถ้าตัดตัวแรกทิ้ง เสียงเดียวกันที่ดังไม่เท่ากันจะได้ MFCC เหมือนกันเป๊ะ นี่คือ feature หลักที่ Phase 1 จะใช้เทียบความคล้ายของเพลงด้วย cosine similarity
+
+**Tasks :**
+- [ ] M1 (ทฤษฎี + โค้ด) DCT (Discrete Cosine Transform) — อ่าน ThinkDSP บทที่ 6 หัวข้อ 6.1 Synthesis และ 6.3 Analysis (เอาแค่ไอเดีย)
+  - **ทำ:**
+    - ทำต่อใน `notebooks/08_Perception.ipynb` เขียนสรุป DCT ด้วยคำของตัวเอง 2 ประโยค: ต่างจาก DFT ใน Unit 4 ตรงไหน
+    - เขียน `dct(x)` พร้อม docstring ใน `dsp/features.py`: วน `k` จาก 0 ถึง `N - 1` แต่ละรอบ = dot product ของ `x` กับ cosine ตัวที่ `k` (เหมือน DFT แต่ใช้แค่ cos)
+    - คูณสเกลผลแต่ละตัว: `k = 0` คูณ `np.sqrt(1/N)` ส่วน `k` อื่นคูณ `np.sqrt(2/N)`
+    - `from dsp.features import dct` แล้วทดสอบค่าที่รู้คำตอบก่อน: `dct([1, 1, 1, 1])` ควรได้ `[2, 0, 0, 0]`
+    - เทียบกับ `scipy.fft.dct(x, norm='ortho')` ด้วย `np.allclose` โดยใช้ `x = np.random.rand(20)`
+    - print `dct` ของ `x_down = [8, 6, 4, 2]` และ `x_up = [2, 4, 6, 8]`
+    - เขียน 1 ประโยค: ตัวที่ `[0]` และ `[1]` ของผล DCT บอกอะไรเกี่ยวกับรูปร่างของ array
+  - **เครื่องมือใหม่:** `import scipy.fft` → `scipy.fft.dct([1, 1], norm='ortho')` → ≈`[1.414, 0]` / `np.random.rand(3)` → array สุ่ม 3 ตัว ค่าอยู่ระหว่าง 0–1
+  - **ใบ้:** cosine ตัวที่ `k` = `np.cos(np.pi * k * (2*n + 1) / (2*N))` โดย `n = np.arange(N)` / ThinkDSP ใช้ DCT แบบ IV แต่ librosa ใช้แบบ II (สูตรในใบ้นี้) ตัวเลขจึงไม่ตรงกับในหนังสือ / สเกล `np.sqrt` ทำให้ตรงกับ `norm='ortho'`
+  - **ตอบ:**
+    1. `dct(x_down)[0]` ได้เท่าไร
+    2. `dct(x_down)[0]` เป็นกี่เท่าของ `np.mean(x_down)`
+    3. `dct(x_down)[1]` กับ `dct(x_up)[1]` ตัวไหนเป็นบวก
+  - **เสร็จเมื่อ:** `dct([1, 1, 1, 1])` ได้ `[2, 0, 0, 0]` (ค่าจิ๋ว ~1e-16 นับเป็น 0) / `allclose` ได้ True / `x_down` ได้ ≈`[10, 4.461, 0, 0.317]` และ `x_up` ได้ ≈`[10, -4.461, 0, -0.317]` / ตอบครบ
+- [ ] M2 (โค้ด) MFCC = Mel spectrogram → dB → DCT
+  - **ทำ:**
+    - `sr = 8000` สร้าง `saw` ยาว 1 วินาที = ผลรวม sine ความถี่ `k × 220` Hz แอมพลิจูด `0.5 / k` สำหรับ `k = 1` ถึง 17 (ใช้ loop บวกสะสม) → ฟังเทียบกับ sine 220 Hz ตัวเดียว
+    - `P_saw = stft(saw, 512, 256) ** 2` แล้ว `M_saw = P_saw @ mel_filterbank(8000, 512, 20).T` → shape `(30, 20)` (เหมือน P3 แต่ใช้ 20 แถบ)
+    - แปลงเป็น dB: `log_M = 10 * np.log10(np.maximum(M_saw, 1e-10))`
+    - วน `for row in log_M:` ทำ `dct(row)` แล้วเก็บแค่ 13 ตัวแรก (`[:13]`) ใส่ list
+    - แปลง list เป็น `C = np.array(...)` → shape `(30, 13)` = 30 เฟรม × 13 ค่า MFCC
+    - print `C[10, 0]` คู่กับ `np.sqrt(20) * np.mean(log_M[10])`
+    - เขียน `mfcc(x, sr, n_fft, hop, n_mels, n_mfcc)` พร้อม docstring ใน `dsp/features.py`: ทำขั้นเดียวกับข้างบน แล้ว return `C`
+    - `from dsp.features import mfcc` แล้วเทียบกับ `librosa.feature.mfcc(y=saw, sr=8000, n_mfcc=13, n_fft=512, hop_length=256, window=np.hanning(512), center=False, n_mels=20, htk=True, mel_norm=None, top_db=None)` ด้วย `np.allclose` (librosa ได้ shape `(13, 30)` ต้องใช้ `.T`)
+  - **ใบ้:** ใช้ถึง `k = 17` เพราะ 17 × 220 = 3740 Hz ยังต่ำกว่า Nyquist 4000 Hz และทำให้ทุกแถบ mel มีพลังงาน / `np.maximum(..., 1e-10)` กัน `log10(0)` = −inf (librosa ใช้ค่าเดียวกัน) / `top_db=None` ปิดการตัดค่าที่ต่ำกว่าค่าสูงสุด 80 dB ของ librosa ไม่งั้นผลไม่ตรง
+  - **ตอบ:**
+    1. `C[10, 0]` ได้เท่าไร
+    2. จากผล print และ M1 ข้อ 2 `C[10, 0]` บอกอะไรของเฟรมที่ 10: ความดังเฉลี่ย หรือความเอียงของ spectrum
+    3. `np.allclose` กับ librosa ได้ True หรือ False
+  - **เสร็จเมื่อ:** `log_M.shape` ได้ `(30, 20)` / `C.shape` ได้ `(30, 13)` / `C[10, 0]` ≈87.25 เท่ากับ `np.sqrt(20) * np.mean(log_M[10])` / `allclose` กับ librosa ได้ True / ตอบครบ
+- [ ] M3 (โค้ด + หู) MFCC + cosine similarity: เทียบเนื้อเสียงโดยไม่สนความดัง
+  - **ทำ:**
+    - สร้าง dict `tones` ของเสียง 220 Hz 4 เสียง: `"sine"` (k = 1 ตัวเดียว), `"square"` (เฉพาะ k คี่ 1, 3, …, 17), `"saw"` (จาก M2), `"saw_quiet"` (เหมือน `saw` แต่แอมพลิจูด `0.1 / k`)
+    - ฟังทั้ง 4 เสียง แล้วเขียน 1 ประโยค: `saw` กับ `saw_quiet` ต่างกันแค่ความดัง หรือเนื้อเสียงต่างด้วย
+    - ทำนายก่อนรัน: ถ้าทุกแถบ mel ดังขึ้นเท่ากัน MFCC ตัวไหนจะเปลี่ยน (นึกถึง `[0]` ใน M1) เขียนลง markdown
+    - วน `for name, x in tones.items():` ทำ `mfcc(x, 8000, 512, 256, 20, 13)` แล้วเฉลี่ยทุกเฟรมด้วย `np.mean(..., axis=0)` → vector 13 ตัว เก็บใน dict `feats[name]`
+    - print `feats["saw"][0] - feats["saw_quiet"][0]` และ `np.max(np.abs(feats["saw"][1:] - feats["saw_quiet"][1:]))`
+    - `from dsp.similarity import cosine_similarity` แล้ว print similarity ของ `saw` กับ `saw_quiet` 2 แบบ: ใช้ครบ 13 ตัว และตัด `[0]` ออก (`[1:]`)
+    - print similarity แบบตัด `[0]` ของคู่ `saw`–`square` และ `saw`–`sine`
+  - **เครื่องมือใหม่:** `np.mean([[1, 2], [3, 4]], axis=0)` → `[2., 3.]` (เฉลี่ยตามแนวตั้ง) / `d = {"a": 1}` → `d["a"]` ได้ `1` และ `for name, v in d.items():` วนได้ทั้งชื่อและค่า
+  - **ใบ้:** แอมพลิจูด ×5 (0.5 เทียบ 0.1) → power ×25 → ทุกแถบดังขึ้น ≈13.98 dB เท่ากัน / `sine` มีบางแถบที่ไม่มีพลังงานเลยจึงถูกตั้งเป็น −100 dB (มาจาก `1e-10`) เป็นเรื่องปกติ
+  - **ตอบ:**
+    1. `feats["saw"][0] - feats["saw_quiet"][0]` ได้เท่าไร
+    2. similarity ของ `saw` กับ `saw_quiet` แบบตัด `[0]` ได้เท่าไร
+    3. คู่ไหนได้ similarity (ตัด `[0]`) สูงกว่า: `saw`–`square` หรือ `saw`–`sine`
+  - **เสร็จเมื่อ:** ผลต่างของ `[0]` ≈62.52 (= `np.sqrt(20)` × 13.98) / ผลต่างตัวอื่นสูงสุด ≈0 (จิ๋วระดับ 1e-14) / similarity `saw`–`saw_quiet` ครบ 13 ตัว ≈0.839 ตัด `[0]` ≈1.0 / `saw`–`square` ≈0.435 และ `saw`–`sine` ≈0.149 / ตอบครบ
+- [ ] Restart & Run All แล้ว commit notebook, `dsp/features.py`, `log.md` และ `tasks.md`
+
+---

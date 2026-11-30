@@ -1,5 +1,6 @@
 import numpy as np
 import scipy.fft
+from dsp.spectral import stft
 
 def mel_to_hz(m):
     """
@@ -83,6 +84,36 @@ def dct(x):
         X.append(DCT)
   
     return np.array(X)
+
+def mfcc(x, sr, n_fft, hop, n_mels, n_mfcc):
+    """
+        Compute MFCC: STFT > power > Mel Spectrogram > dB > DCT > keep first n_mfcc.
+
+        Args: 
+            x: The input signal array, one-dimensional time-domain signal (samples)
+            sr: sampling rate (Hz)
+            n_fft: frame length = FFT size (samples)
+            hop: number of samples to move between adjacent frames (samples)
+            n_mels: The number of Mel filters (bands) in the filterbank
+            n_mfcc: number of DCT coefficients to keep per frame (index 0 ... n_mfcc -1)
+
+        Returns:
+            C: MFCC array, shape (n_frames, n_mfcc).
+            Each row = one frame (time), each column = one MFCC coefficient. 
+            C[:, 0] = sqrt(n_mels) * mean dB of the frame (overall loudness).
+
+    """
+    P = stft(x, n_fft, hop) ** 2                    # Calculate power signal 
+    M = P @ mel_filterbank(sr, n_fft, n_mels).T     # Calculate Mel Spectrogram 
+    log_M = 10 * np.log10(np.maximum(M, 1e-10))     # Change from linear to log scale
+    C = []
+    for rows in log_M:
+        DCT = dct(rows)
+        C.append(DCT[:n_mfcc])                  # append each rows from DCT from 1 to n_mfcc
+
+    C = np.array(C)                             # Change from list to np.array()
+    return C
+
 
 if __name__ == "__main__":
     testing_1 = [1, 1, 1, 1]

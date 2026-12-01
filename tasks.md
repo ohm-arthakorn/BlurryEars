@@ -562,3 +562,63 @@
 - [x] Restart & Run All แล้ว commit notebook, `dsp/features.py`, `log.md` และ `tasks.md`
 
 ---
+
+**Date :** 1 December 2026 (1 ธันวาคม 2569)
+
+**Goals :** ปิด Unit 7 ด้วย Chroma: เขียน chroma เองจากโน้ต 12 ตัว ให้ตรงกับ `librosa` แล้วใช้ cosine similarity เทียบ "คอร์ด" ของเสียง
+
+**Objective :** Chroma คือการพับทุก bin ของ spectrum ให้เหลือ 12 ช่องตามชื่อโน้ต (C, C#, …, B) โดยไม่สนว่าโน้ตอยู่ octave ไหน วันนี้จะเห็นเองว่าคอร์ดเดียวกันที่เล่นสูงขึ้น 1 octave ได้ chroma เหมือนเดิม แต่ MFCC มองว่าต่างกัน MFCC บอก "เนื้อเสียง" ส่วน chroma บอก "โน้ต/คอร์ด" Phase 1 จะใช้ทั้งสองต่อกันเป็น feature vector ของเพลง
+
+> หมายความว่า chroma จะสามารถบ่งบอกถึงโน้ตของเสียงนั้นได้ แต่ว่าจะไม่สามารถบอกได้ว่าอยู่ที่ Octave ไหน แต่ว่าเราก็สามารถเดา Octave จากการทำ MFCC ที่บ่งบอกถึงเนื้อเสียงของเราได้ - Ohm
+
+**Tasks :**
+- [ ] C1 (ทฤษฎี + หู + โค้ด) Pitch class: แปลงความถี่เป็นชื่อโน้ต
+  - **ทำ:**
+    - เริ่ม section ใหม่ใน `notebooks/08_Perception.ipynb` ฟัง sine 220, 440 และ 880 Hz ต่อกัน แล้วเขียน 1 ประโยค: ฟังเป็นโน้ตเดียวกันคนละระดับ หรือคนละโน้ต
+    - เขียน `hz_to_pitch_class(f)` พร้อม docstring ใน `dsp/features.py`
+    - ในฟังก์ชัน: แปลงความถี่ (Hz) เป็นเลขโน้ต MIDI (สูตรในใบ้)
+    - ในฟังก์ชัน: ปัดเลข MIDI เป็นจำนวนเต็ม
+    - ในฟังก์ชัน: เอาเลขที่ปัดแล้ว `% 12` → ได้ pitch class 0–11 (0 = C, 9 = A) แล้ว return
+    - `from dsp.features import hz_to_pitch_class` แล้วทดสอบค่าที่รู้คำตอบด้วย `assert`: 440 Hz → 9, 261.63 Hz → 0, 880 Hz → 9
+    - print pitch class ของ 220, 466.16 และ 415.30 Hz แล้วแปลงเป็นชื่อด้วย `NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]`
+  - **เครื่องมือใหม่:** `np.log2(8)` → `3.0` / `21 % 12` → `9` (เศษจากการหารด้วย 12) / `assert 1 + 1 == 2` ผ่านเงียบ ๆ แต่ `assert 1 + 1 == 3` → `AssertionError`
+  - **ใบ้:** `midi = 69 + 12 * np.log2(f / 440)` เพราะ 440 Hz (A4) คือโน้ต MIDI 69 และความถี่ ×2 (1 octave) = สูงขึ้น 12 ครึ่งเสียง / ต้องปัดก่อน `% 12` เพราะ 261.63 Hz ได้ MIDI 60.0003 ไม่ใช่ 60 พอดี
+  - **ตอบ:**
+    1. 880 Hz ได้เลข MIDI (ก่อนปัด) เท่าไร
+    2. 220 Hz ได้ pitch class เท่าไร
+    3. 466.16 Hz และ 415.30 Hz เป็นโน้ตชื่ออะไร (ตามลำดับ)
+  - **เสร็จเมื่อ:** `assert` ทั้ง 3 บรรทัดผ่านโดยไม่มี error / 880 Hz ได้ MIDI 81.0 / 220, 466.16, 415.30 Hz ได้ 9 (A), 10 (A#), 8 (G#) / ฟังและตอบครบ
+- [ ] C2 (โค้ด) Chroma filterbank: พับ spectrum ให้เหลือ 12 โน้ต
+  - **ทำ:**
+    - เขียน `chroma_filterbank(sr, n_fft)` พร้อม docstring ใน `dsp/features.py`: เริ่มจาก `freqs` แบบเดียวกับ `mel_filterbank` แล้วสร้าง `fb = np.zeros((12, len(freqs)))`
+    - ในฟังก์ชัน: วน `k` ตั้งแต่ bin 1 ถึง bin สุดท้าย (ข้าม bin 0) ใส่ 1 ที่แถว `hz_to_pitch_class(freqs[k])` คอลัมน์ `k` แล้ว return `fb`
+    - ใน notebook: `fb = chroma_filterbank(8000, 2048)` แล้ว print `fb.shape`, `fb.sum()` และ `np.argmax(fb[:, 113])` (bin 113 = 441.4 Hz)
+    - วน `for f in [220, 440, 880, 261.63]:` สร้าง sine แอมพลิจูด 0.5 ยาว 1 วินาที `sr = 8000` → `P = stft(x, 2048, 512) ** 2` → `C = P @ fb.T` (เหมือน mel ใน P3) ได้ shape `(12, 12)` = 12 เฟรม × 12 โน้ต
+    - ในลูป: normalize ทุกเฟรมให้ค่าสูงสุดเป็น 1 ด้วย `keepdims` (ดูเครื่องมือใหม่)
+    - ในลูป: `L = librosa.feature.chroma_stft(y=x, sr=8000, n_fft=2048, hop_length=512, window=np.hanning(2048), center=False, tuning=0)` (ได้ shape `(12, 12)` แบบ โน้ต × เฟรม)
+    - ในลูป: print `f` คู่กับ `np.argmax(C[5])` และ `np.argmax(L[:, 5])` (เฟรม index 5)
+  - **เครื่องมือใหม่:** `a = np.array([[1, 2], [3, 6]])` → `np.max(a, axis=1, keepdims=True)` ได้ `[[2], [6]]` shape `(2, 1)` → `a / ...` ได้ `[[0.5, 1], [0.5, 1]]` (broadcasting หารทีละแถว)
+  - **ใบ้:** ข้าม bin 0 เพราะ 0 Hz ทำให้ `np.log2(0)` = −inf / ใช้ `n_fft = 2048` (bin ห่างกัน 3.9 Hz) แทน 512 (15.6 Hz) เพราะโน้ตต่ำห่างกันแค่ ~13 Hz (A3 220 Hz กับ A#3 233 Hz) / librosa ใช้น้ำหนักแบบนุ่ม ไม่ใช่ 0/1 ค่าจึงไม่ตรงเป๊ะ เทียบแค่ argmax / `tuning=0` ปิดการเดาว่าเสียงเพี้ยนไปเท่าไร
+  - **ตอบ:**
+    1. `fb.sum()` ได้เท่าไร
+    2. `np.argmax(C[5])` ของ 220, 440 และ 880 Hz ได้ค่าอะไร
+    3. `np.argmax(C[5])` ของเรากับ `np.argmax(L[:, 5])` ของ librosa ตรงกันครบทั้ง 4 ความถี่หรือไม่
+  - **เสร็จเมื่อ:** `fb.shape` ได้ `(12, 1025)` / `fb.sum()` ได้ 1024.0 (ทุก bin ยกเว้น bin 0 อยู่ในโน้ตเดียว) / `np.argmax(fb[:, 113])` ได้ 9 / argmax ของ 220, 440, 880, 261.63 Hz ได้ 9, 9, 9, 0 ทั้งของเราและ librosa / ตอบครบ
+- [ ] C3 (โค้ด + หู) Chroma + cosine similarity: เทียบคอร์ดโดยไม่สน octave
+  - **ทำ:**
+    - สร้าง dict `notes` (Hz): C4 261.63, E4 329.63, G4 392.00, A3 220.00, C5 523.25, E5 659.25, G5 783.99, F#4 369.99, A#4 466.16, C#5 554.37
+    - สร้าง dict `chords` 4 คอร์ด แต่ละคอร์ด = ผลรวม sine แอมพลิจูด 0.3 ของ 3 โน้ต ยาว 1 วินาที: `"C_low"` (C4 E4 G4), `"C_high"` (C5 E5 G5), `"Am"` (A3 C4 E4), `"F#"` (F#4 A#4 C#5)
+    - ฟังทั้ง 4 คอร์ด แล้วเขียน 1 ประโยค: `C_low` ฟังคล้าย `C_high` หรือ `Am` มากกว่า
+    - ทำนายก่อนรัน: เรียง chroma similarity ของคู่ `C_low`–`C_high`, `C_low`–`Am`, `C_low`–`F#` จากมากไปน้อย เขียนลง markdown
+    - วน `for name, x in chords.items():` ทำ chroma ขั้นเดียวกับ C2 แล้ว `np.mean(..., axis=0)` → vector 12 ตัว เก็บใน `chroma_feats[name]`
+    - ในลูปเดียวกัน: `mfcc(x, 8000, 512, 256, 20, 13)` เฉลี่ยทุกเฟรม แล้วตัด `[0]` ออก เก็บใน `mfcc_feats[name]`
+    - print `np.round(chroma_feats["Am"], 2)` แล้ว print cosine similarity แบบ chroma และแบบ MFCC ของทั้ง 3 คู่
+  - **ใบ้:** คอร์ด 3 โน้ตจะได้ chroma ที่มี 3 ช่อง ≈1 ช่องอื่น ≈0 / ตัด `[0]` ของ MFCC เหมือน M3 เมื่อวาน เพื่อไม่ให้ความดังมีผล / MFCC ยังใช้ `n_fft = 512` ตามเดิม ส่วน chroma ใช้ 2048
+  - **ตอบ:**
+    1. chroma similarity ของ `C_low`–`Am` ได้เท่าไร
+    2. แบบ MFCC คู่ไหนได้ similarity สูงกว่า: `C_low`–`C_high` หรือ `C_low`–`Am`
+    3. ถ้าอยากหาเพลงที่ "คอร์ดเหมือนกัน" ควรใช้ chroma หรือ MFCC (ดูจากผลของคู่ `C_low`–`C_high`)
+  - **เสร็จเมื่อ:** `chroma_feats["Am"]` ได้ ≈1 (≥0.99) ที่ index 0, 4, 9 / chroma similarity: `C_low`–`C_high` ≈1.0, `C_low`–`Am` ≈0.668 (≈2/3 เพราะมีโน้ตร่วม 2 จาก 3 ตัว), `C_low`–`F#` ≈0 / MFCC similarity: `C_low`–`C_high` ≈0.554, `C_low`–`Am` ≈0.969, `C_low`–`F#` ≈0.890 / ตอบครบ
+- [ ] Restart & Run All แล้ว commit notebook, `dsp/features.py`, `log.md` และ `tasks.md`
+
+---

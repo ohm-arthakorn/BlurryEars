@@ -128,7 +128,41 @@ def hz_to_pitch_class(f):
     pitch = round(pitch)%12
     return pitch
 
+def chroma_filterbank(sr, n_fft):
+    """
+        Build a chroma filterbank: map each FFT bin to one of 12 pitch classes.
+
+        Args:
+            sr: Sample Rate (Hz).
+            n_fft: FFT size (samples).
+
+        Returns: 
+            fb: shape (12, n_fft//2 +1);    row = pitch class (0 = C ... 11 = B)
+                                            column = frequency bin. fb[pc, k] = 1 if bin k belongs to pitch class pc, else 0.
+                                            Bin 0 (0 Hz) is skipped (all zeros). 
+            Use: chroma = power_spectrum @ fb.T -> shape (n_frames, 12). 
+    """
+    freqs = np.fft.rfftfreq(n_fft, 1/sr)
+    fb = np.zeros((12, len(freqs)))
+
+    for k in range(1, len(freqs)): # Loop from 1 to the last bins.
+        pc = hz_to_pitch_class(freqs[k])
+        fb[pc, k] = 1
+
+    return fb
+
 if __name__ == "__main__":
     f = 880
     print("Test Program.")
     print(hz_to_pitch_class(f))
+
+    fb = chroma_filterbank(8000, 2048)
+    print("Test Program. chroma_filterbank")
+    print(fb.shape)
+    print(fb.sum())
+    print(np.argmax(fb[:, 113]))
+
+    testing_1 = [1, 1, 1, 1]
+    print("Test Program. dct()")
+    print(f"Result of dct() with testing no.1 : {dct(testing_1)}")
+    print(f"Check by np.allclose() with scipy.fft() : {np.allclose(scipy.fft.dct(testing_1, norm="ortho"), dct(testing_1))}")

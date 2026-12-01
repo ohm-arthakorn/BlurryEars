@@ -270,5 +270,12 @@ DCT (Discrete Cosine Transform) คือ การแปลงสัญญา�
 **สมการการคำนวณ DCT ที่สำคัญ** จะเรียกว่า DCT-II
 $X[k] = \sum_{n=0}^{N-1}x(n) \cdot cos(\frac{\pi}{N} \cdot (n+\frac{1}{2}) \cdot k)$
 
-MFCC (Mel frequency cepstrum coefficients) 
-MFCC: STFT > power > Mel Spectrogram > dB > DCT > keep first n_mfcc.
+MFCC (Mel frequency cepstrum coefficients) คือ ชุดค่าตัวเลขขนาดกะทัดรัด (โดยทั่วไปใช้ 13-20 ค่าต่อเฟรม) ที่สกัดออกมาจาก Spectrum ของสัญญาณเสียงเพื่อแทน "สีสันหรือเนื้อเสียง (Timbre)" โดยจำลองการรับความถี่และความดังของหูมนุษย์
+
+### **ขั้นตอนการสกัดค่า MFCC**
+1. Framing and Windowing หรือ STFT 
+2. Power Spectrum (FFT) : คำนวณระดับพลังงานแต่ละย่านความถี่
+3. Mel Filterbank : นำเอา Spectrum มาผ่าน Band-pass Filters ที่มีการวางเรียงตาม Mel Scale 
+> ทบทวน Mel Scale จะมีการเลียนแบบพฤติกรรมการรับรู้ของหูมนุษย์โดยมนุษย์จะสามารถรับรู้เสียงความถี่ต่ำได้ละเอียดว่าเสียงความถี่สูง
+4. Logarithm : ใส่ฟังก์ชัน Log เพื่อแปลงพลังงานในแต่ละช่อง Filterbank 
+5. DCT: นำค่าพลังงาน Log-Mel มาแปลงด้วย DCT เพื่อขจัดความซ้ำซ้อนของข้อมูลระหว่างตัวกรองที่ซ้อนทับกันและบีบอัดพลังงานหลักให้มารวมกันที่สัมประสิทธิ์ 13-20 ตัวแรก ซึ่งก็คือค่า MFCC 

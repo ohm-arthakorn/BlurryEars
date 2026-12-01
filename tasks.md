@@ -619,6 +619,6 @@
     2. แบบ MFCC คู่ไหนได้ similarity สูงกว่า: `C_low`–`C_high` หรือ `C_low`–`Am`
     3. ถ้าอยากหาเพลงที่ "คอร์ดเหมือนกัน" ควรใช้ chroma หรือ MFCC (ดูจากผลของคู่ `C_low`–`C_high`)
   - **เสร็จเมื่อ:** `chroma_feats["Am"]` ได้ ≈1 (≥0.99) ที่ index 0, 4, 9 / chroma similarity: `C_low`–`C_high` ≈1.0, `C_low`–`Am` ≈0.668 (≈2/3 เพราะมีโน้ตร่วม 2 จาก 3 ตัว), `C_low`–`F#` ≈0 / MFCC similarity: `C_low`–`C_high` ≈0.554, `C_low`–`Am` ≈0.969, `C_low`–`F#` ≈0.890 / ตอบครบ
-- [ ] Restart & Run All แล้ว commit notebook, `dsp/features.py`, `log.md` และ `tasks.md`
+- [x] Restart & Run All แล้ว commit notebook, `dsp/features.py`, `log.md` และ `tasks.md`
 
 ---

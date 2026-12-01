@@ -114,10 +114,21 @@ def mfcc(x, sr, n_fft, hop, n_mels, n_mfcc):
     C = np.array(C)                             # Change from list to np.array()
     return C
 
+def hz_to_pitch_class(f):
+    """
+    Convert a frequency in Hertz (Hz) to its nearest musical pitch class.
+
+    Args:
+        f: Input frequency in Hertz (Hz). 
+
+    Returns:
+        int: Integer represent musical pitch class (e.g. 0 = C, 1 = C#, 2 = D)
+    """
+    pitch = 69+12*np.log2(f/440)
+    pitch = round(pitch)%12
+    return pitch
 
 if __name__ == "__main__":
-    testing_1 = [1, 1, 1, 1]
+    f = 880
     print("Test Program.")
-    print(f"Result of dct() with testing no.1 : {dct(testing_1)}")
-    print(f"Check by np.allclose() with scipy.fft() : {np.allclose(scipy.fft.dct(testing_1, norm="ortho"), dct(testing_1))}")
-        
+    print(hz_to_pitch_class(f))

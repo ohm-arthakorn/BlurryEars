@@ -588,7 +588,7 @@
     2. 220 Hz ได้ pitch class เท่าไร
     3. 466.16 Hz และ 415.30 Hz เป็นโน้ตชื่ออะไร (ตามลำดับ)
   - **เสร็จเมื่อ:** `assert` ทั้ง 3 บรรทัดผ่านโดยไม่มี error / 880 Hz ได้ MIDI 81.0 / 220, 466.16, 415.30 Hz ได้ 9 (A), 10 (A#), 8 (G#) / ฟังและตอบครบ
-- [ ] C2 (โค้ด) Chroma filterbank: พับ spectrum ให้เหลือ 12 โน้ต
+- [x] C2 (โค้ด) Chroma filterbank: พับ spectrum ให้เหลือ 12 โน้ต
   - **ทำ:**
     - เขียน `chroma_filterbank(sr, n_fft)` พร้อม docstring ใน `dsp/features.py`: เริ่มจาก `freqs` แบบเดียวกับ `mel_filterbank` แล้วสร้าง `fb = np.zeros((12, len(freqs)))`
     - ในฟังก์ชัน: วน `k` ตั้งแต่ bin 1 ถึง bin สุดท้าย (ข้าม bin 0) ใส่ 1 ที่แถว `hz_to_pitch_class(freqs[k])` คอลัมน์ `k` แล้ว return `fb`
@@ -604,7 +604,7 @@
     2. `np.argmax(C[5])` ของ 220, 440 และ 880 Hz ได้ค่าอะไร
     3. `np.argmax(C[5])` ของเรากับ `np.argmax(L[:, 5])` ของ librosa ตรงกันครบทั้ง 4 ความถี่หรือไม่
   - **เสร็จเมื่อ:** `fb.shape` ได้ `(12, 1025)` / `fb.sum()` ได้ 1024.0 (ทุก bin ยกเว้น bin 0 อยู่ในโน้ตเดียว) / `np.argmax(fb[:, 113])` ได้ 9 / argmax ของ 220, 440, 880, 261.63 Hz ได้ 9, 9, 9, 0 ทั้งของเราและ librosa / ตอบครบ
-- [ ] C3 (โค้ด + หู) Chroma + cosine similarity: เทียบคอร์ดโดยไม่สน octave
+- [] C3 (โค้ด + หู) Chroma + cosine similarity: เทียบคอร์ดโดยไม่สน octave
   - **ทำ:**
     - สร้าง dict `notes` (Hz): C4 261.63, E4 329.63, G4 392.00, A3 220.00, C5 523.25, E5 659.25, G5 783.99, F#4 369.99, A#4 466.16, C#5 554.37
     - สร้าง dict `chords` 4 คอร์ด แต่ละคอร์ด = ผลรวม sine แอมพลิจูด 0.3 ของ 3 โน้ต ยาว 1 วินาที: `"C_low"` (C4 E4 G4), `"C_high"` (C5 E5 G5), `"Am"` (A3 C4 E4), `"F#"` (F#4 A#4 C#5)

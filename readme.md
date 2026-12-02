@@ -1,4 +1,5 @@
-## Audio-based Music Recommendation System
+## BlurryEars - Audio based music recommendation system
+---
 
 > **Project นี้ถูกสร้างขึ้นมาจากความสนใจส่วนตัวระหว่างการฟังเพลง**
 > * เสียงที่เราได้ยินคือเสียงของเครื่องดนตรีอะไร ?

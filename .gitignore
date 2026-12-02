@@ -1,5 +1,6 @@
 # Ai agent
 .claude
+research/
 
 # environment Python 
 .venv

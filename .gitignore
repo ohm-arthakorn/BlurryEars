@@ -2,6 +2,9 @@
 .claude
 research/
 
+# Packages
+*.egg-info/
+
 # environment Python 
 .venv
 

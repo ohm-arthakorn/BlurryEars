@@ -41,10 +41,3 @@ def stft(x, frame_len, hop):
     # Performs FFT each rows (axis=1 means row.)
     S = np.abs(np.fft.rfft(frames_window, axis=1))
     return S
-
-if __name__ == "__main__":
-    test_1 = frame_signal(np.arange(10), 4, 2)
-
-    # Test frame_signal function.
-    print(test_1)
-    print(f"Check with np.allclose() : {np.allclose(test_1, [[0,1,2,3], [2,3,4,5], [4,5,6,7], [6,7,8,9]])}")

@@ -1,5 +1,4 @@
 import numpy as np
-import scipy.fft
 from dsp.spectral import stft
 
 def mel_to_hz(m):
@@ -150,19 +149,3 @@ def chroma_filterbank(sr, n_fft):
         fb[pc, k] = 1
 
     return fb
-
-if __name__ == "__main__":
-    f = 880
-    print("Test Program.")
-    print(hz_to_pitch_class(f))
-
-    fb = chroma_filterbank(8000, 2048)
-    print("Test Program. chroma_filterbank")
-    print(fb.shape)
-    print(fb.sum())
-    print(np.argmax(fb[:, 113]))
-
-    testing_1 = [1, 1, 1, 1]
-    print("Test Program. dct()")
-    print(f"Result of dct() with testing no.1 : {dct(testing_1)}")
-    print(f"Check by np.allclose() with scipy.fft() : {np.allclose(scipy.fft.dct(testing_1, norm="ortho"), dct(testing_1))}")

@@ -38,21 +38,3 @@ def fft_convolve(x, h):
     Y = X * H
     y = np.fft.ifft(Y).real
     return y
-
-if __name__ == "__main__":
-    # Test Program
-    x = np.array([1,2,3,4])
-    h = np.array([0.5, 0.5])
-
-    # print("Test program.")
-    # print(convolve(x,h))
-
-    # print("Verify whether the value of np.convolve(x,h) = convolve(x,h) by using np.allclose()")
-    # print(f"{np.allclose(convolve(x,h),np.convolve(x,h))}")
-
-    # Test fft_convolve()
-    print("Test fft_convolve()")
-    print(fft_convolve(x,h))
-    
-    print("Verify whether the value of np.convolve(x,h) = fft_convolve(x,h) by using np.allclose()")
-    print(f"{np.allclose(fft_convolve(x,h),np.convolve(x,h))}")

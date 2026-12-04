@@ -36,11 +36,3 @@ def cosine_similarity(vec_a, vec_b):
     cosine = dot_product/(norm_vec_a*norm_vec_b) 
 
     return cosine 
-
-if __name__ == "__main__":
-    print("Debug and testing.")
-    print(f"Cosine Similarity no.1 : {cosine_similarity([1,0],[0,1])}")
-    print(f"Cosine Similarity no.2 : {cosine_similarity([1,2,3],[2,4,6])}")
-    print(f"Cosine Similarity no.3 : {cosine_similarity([1,0],[-1,0])}")
-    print(f"Cosine Similarity no.4 : {cosine_similarity([1,1],[1,0])}")
-    print(f"Cosine Similarity no.5 : {cosine_similarity([0,0],[1,2])}")

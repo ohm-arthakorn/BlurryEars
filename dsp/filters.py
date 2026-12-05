@@ -1,5 +1,6 @@
 import numpy as np
 
+
 def convolve(x, h):
     """
     Compute convolution with the input signal (x) and the filter coefficients (h).
@@ -14,7 +15,7 @@ def convolve(x, h):
     y_size = len(x)+len(h)-1    # Check size of results output with len(x) + len(h) - 1 
     y = np.zeros(y_size)        # Create output array for collect value from Convolution.
     for n in range(y_size):
-        for k in range(0, len(h)):
+        for k in range(len(h)):
             i = n - k
             if (i<0) or (i>len(x)-1): 
                 continue

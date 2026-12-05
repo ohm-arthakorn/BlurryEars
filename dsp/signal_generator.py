@@ -1,5 +1,6 @@
 import numpy as np
 
+
 def make_time(start_s, end_s, sr) -> np.ndarray:
     """
     ฟังก์ชันสำหรับการสร้างช่วงเวลาสำหรับการสร้างสัญญาณ 
@@ -11,7 +12,7 @@ def make_time(start_s, end_s, sr) -> np.ndarray:
     """
 
     duration = end_s - start_s  # ระยะเวลาของสัญญาณ
-    n_sample = int(round(duration * sr))   
+    n_sample = round(duration * sr)
 
     t = np.arange(n_sample) 
     return (t/sr)+start_s

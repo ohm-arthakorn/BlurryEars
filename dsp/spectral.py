@@ -1,5 +1,6 @@
 import numpy as np
 
+
 def frame_signal(x, frame_len, hop):
     """
     Framing and hopping signal for STFT.    
@@ -17,7 +18,7 @@ def frame_signal(x, frame_len, hop):
     x_out = []
     n_frame = ((N-frame_len)//hop)+1 # the number of frame is ((sample-frame_size)/hop_size)+1
 
-    for m in range(0, n_frame):     
+    for m in range(n_frame):     
         x_out.append(x[m*hop: m*hop + frame_len])
 
     return np.array(x_out)

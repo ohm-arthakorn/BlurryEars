@@ -1,5 +1,7 @@
 import numpy as np
+
 from dsp.spectral import stft
+
 
 def mel_to_hz(m):
     """
@@ -71,7 +73,7 @@ def dct(x):
     N = len(x)
     n = np.arange(N) # Set n = sample of signals
 
-    for k in range(0, N): # k = 0,1,...,N-1
+    for k in range(N): # k = 0,1,...,N-1
         probe = np.cos((np.pi/N)*(n+(1/2))*k)   # Cosine Signal for dot product inside summation formula.
         DCT = np.dot(x, probe) 
         

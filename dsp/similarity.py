@@ -1,5 +1,6 @@
 import numpy as np
 
+
 def cosine_similarity(vec_a, vec_b):
     """Calculates Cosine Similarity with the same length vectors
 

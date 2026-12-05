@@ -1,5 +1,6 @@
-from dsp.filters import convolve, fft_convolve
 import numpy as np
+
+from dsp.filters import convolve, fft_convolve
 
 # signal for testing convolve and fft_convolve
 x = np.array([1,2,3,4])

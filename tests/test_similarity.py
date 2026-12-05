@@ -1,6 +1,8 @@
-from dsp.similarity import cosine_similarity
 import numpy as np
 import pytest
+
+from dsp.similarity import cosine_similarity
+
 
 def test_orthogonal_vectors_are_zero():
     assert cosine_similarity([1,0], [0,1]) == 0

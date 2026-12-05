@@ -1,5 +1,7 @@
-from dsp.spectral import frame_signal
 import numpy as np
+
+from dsp.spectral import frame_signal
+
 
 # frame size = 4, hop size = 2
 def test_frame_signal_make_overlapping_frame():

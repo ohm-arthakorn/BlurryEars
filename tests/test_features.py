@@ -1,7 +1,8 @@
-from dsp.features import chroma_filterbank, hz_to_pitch_class, dct
 import numpy as np
-import scipy.fft
 import pytest
+import scipy.fft
+
+from dsp.features import chroma_filterbank, dct, hz_to_pitch_class
 
 # Test hz_to_pitch_class with frequency 880 Hz
 f = 880

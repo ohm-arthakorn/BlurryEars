@@ -21,3 +21,9 @@ dev = [
 packages = [
     "dsp"
 ]
+
+[tool.ruff]
+extend-exclude = [
+    "notebooks",
+    "code"
+]

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 
 
@@ -21,3 +23,15 @@ def select_tracks(df, n_per_genre=25, seed=0):
         Pick n_per_genre random tracks from each genre (same seed -> same tracks).
     """
     return df.groupby("genre").sample(n=n_per_genre, random_state=seed)
+
+def track_path(track_id, audio_dir):
+    """
+        Convert track_id to be the track_path
+
+        Return audio_dir/<first 3 digits>/<6-digits id>.mp3
+    """
+    file_name = f"{track_id:06d}"
+    folder_name = file_name[0:3]
+
+    return Path(audio_dir)/folder_name/(file_name+".mp3")
+

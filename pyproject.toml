@@ -10,6 +10,7 @@ dependencies = [
     "numpy",
     "scipy",
     "pandas",
+    "librosa",
 ]
 
 [project.optional-dependencies]

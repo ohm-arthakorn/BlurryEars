@@ -34,6 +34,32 @@ Blurry Ears turns each song into a **mood fingerprint**, a short list of numbers
     ```
 ---
 
+## Results
+First experiment: search by **timbre only** (the Energy and Valence dimensions are not built yet).
+
+**Setup**
+- 200 tracks from FMA small: 8 genres × 25 tracks.
+- Each track becomes 12 numbers: the mean of its MFCCs over time, without the first coefficient (overall loudness), which otherwise dominates the cosine similarity.
+- Every track takes a turn as the query; the system returns the 5 most similar tracks.
+
+**Metric: precision@5**, the share of those 5 tracks that have the same genre as the query, averaged over all 200 queries.
+
+| Method | precision@5 |
+|---|---|
+| Random 5 tracks (baseline) | 0.128 |
+| MFCC timbre + cosine similarity | **0.19** |
+
+Timbre alone finds same-genre tracks about 1.5× as often as random, but still only about 1 in 5 recommendations share the genre.
+
+**Limitations**
+- Genre is only a stand-in for "sounds similar": two tracks from different genres can still sound alike.
+- Averaging over time loses rhythm and how the sound changes.
+- 200 tracks is a small test set.
+
+Code: [`notebooks/10_song_search.ipynb`](notebooks/10_song_search.ipynb)
+
+---
+
 ## Name
 The project name **Blurry Ears** is inspired by the English title of the song "พี่ ๆ ตัดแว่นให้หน่อย (Pee Pee Tud Wan Hai Hnoi)" or "Blurry Eyes" by the Thai duo [**Serious Bacon**](https://youtube.com/@seriousbaconband), one of the developer's favorite artists.
 
@@ -42,7 +68,7 @@ The phrase captures the experience of listening to unfamiliar music for the firs
 ---
 
 ## Status
-Early development: DSP building blocks (STFT, mel, MFCC, chroma) are done. The mood fingerprint is next. Not ready for use yet.
+Early development: DSP building blocks (STFT, mel, MFCC, chroma) are done. A first timbre-only song search is built and evaluated (see [Results](#results)). The full mood fingerprint (energy and valence) is next. Not ready for use yet.
 
 ---
 
